@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DIABLO API CHECKER</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#111a2c;--line:#293a54;--green:#8df0b0;--cyan:#6ee7f2;--muted:#91a1b8;--red:#ff777e}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:radial-gradient(ellipse at top,#1a2942,#0b1020 60%);color:#e3edf8;font:14px ui-monospace,Consolas,monospace}.wrap{max-width:900px;margin:auto}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.logo{font:bold 23px Arial;letter-spacing:2px}.logo b{color:var(--cyan)}.tag{border:1px solid #36506b;border-radius:30px;padding:8px 12px;color:var(--green);font-size:11px}.panel{background:#111a2cf2;border:1px solid var(--line);border-radius:13px;padding:22px;margin-bottom:16px;box-shadow:0 15px 45px #0004}h2{font:600 12px Arial;letter-spacing:1.5px;color:var(--cyan);margin:0 0 16px}.muted{color:var(--muted);line-height:1.6}.field{width:100%;padding:14px;background:#091222;border:1px solid #354962;border-radius:8px;color:white;font:inherit;outline:none}.field:focus{border-color:var(--cyan)}label{display:block;color:var(--muted);font-size:11px;margin:16px 0 8px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}button{border:1px solid #36506b;background:#0c1729;color:#dce8f5;border-radius:8px;padding:13px;font:inherit;cursor:pointer}button.primary{background:linear-gradient(90deg,#17685f,#14556d);border:0;color:white;font-weight:bold}button:disabled{opacity:.45;cursor:not-allowed}.status{margin-top:15px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#0a1424;line-height:1.7;overflow-wrap:anywhere}.good{color:var(--green)}.bad{color:var(--red)}.console{height:180px;overflow:auto;background:#080f1c;border:1px solid #25364e;border-radius:8px;padding:12px;line-height:1.8;font-size:12px}.notice{padding:13px;border:1px solid #69542c;background:#251e12;border-radius:8px;color:#f2d18a;line-height:1.6;margin-top:15px}.foot{text-align:center;color:#71849e;font-size:11px;margin:20px}@media(max-width:600px){body{padding:13px}.head{align-items:flex-start;flex-direction:column}.actions{grid-template-columns:1fr}}
+</style></head>
+<body><main class="wrap">
+<header class="head"><div class="logo">DIABLO <b>API CHECKER</b></div><div class="tag">● WEB TOOL · SAFE MODE</div></header>
+<section class="panel"><h2>▰ ENDPOINT CONFIGURATION</h2>
+<p class="muted">Check one HTTPS endpoint that you own or are authorized to test. This tool makes a single GET request per click. It does not send SMS or OTP messages.</p>
+<label for="endpoint">HTTPS API ENDPOINT</label>
+<input class="field" id="endpoint" type="url" placeholder="https://api.example.com/health" autocomplete="url">
+<div class="actions"><button class="primary" id="check">▶ CHECK API</button><button id="clear">↺ CLEAR LOGS</button></div>
+<div class="status" id="status">Status: <span class="muted">READY — waiting for endpoint</span></div>
+<div class="notice">Use only endpoints you control or have permission to test. Browser CORS restrictions may prevent reading a response even when the endpoint is online. No API credentials should be entered into this public page.</div>
+</section>
+<section class="panel"><h2>▰ LIVE ACTIVITY LOG</h2><div class="console" id="logs"><div class="muted">[SYSTEM] DIABLO API Checker initialized.</div><div class="good">[READY] One-request health check enabled.</div></div></section>
+<div class="foot">DIABLO · AUTHORIZED API HEALTH CHECKING</div></main>
+<script>
+const $=id=>document.getElementById(id);let busy=false,lastRun=0;
+function log(message,cls='muted'){const el=document.createElement('div');el.className=cls;el.textContent='['+new Date().toLocaleTimeString()+'] '+message;$('logs').appendChild(el);$('logs').scrollTop=$('logs').scrollHeight}
+$('check').addEventListener('click',async()=>{if(busy)return;const raw=$('endpoint').value.trim();let url;try{url=new URL(raw)}catch{$('status').textContent='Status: Invalid URL';log('Invalid endpoint URL.','bad');return}if(url.protocol!=='https:'){$('status').textContent='Status: HTTPS required';log('Only HTTPS endpoints are allowed.','bad');return}if(Date.now()-lastRun<5000){log('Please wait before running another check.','bad');return}busy=true;lastRun=Date.now();$('check').disabled=true;$('status').textContent='Status: Checking endpoint…';log('Sending one GET health check to '+url.origin);const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);try{const response=await fetch(url.href,{method:'GET',mode:'cors',cache:'no-store',signal:controller.signal});$('status').innerHTML='Status: <span class="good">HTTP '+response.status+' '+response.statusText+'</span>';log('Received HTTP '+response.status+'.','good')}catch(err){$('status').innerHTML='Status: <span class="bad">Could not read response — '+String(err.message||err)+'</span>';log('Request failed or browser CORS blocked the response.','bad')}finally{clearTimeout(timeout);busy=false;$('check').disabled=false}});
+$('clear').addEventListener('click',()=>{$('logs').replaceChildren();log('Logs cleared.','good')});
+</script></body></html>
